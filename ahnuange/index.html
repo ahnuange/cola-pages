@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>阿暖哥 · 用 AI 带孩子造东西</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-soft: #f3ede3;
+      --ink: #1e242b;
+      --muted: #5b636d;
+      --accent: #d96b27;
+      --accent-soft: #fbe9dc;
+      --teal: #2b6e63;
+      --teal-soft: #e3f0ed;
+      --border: #e5ddd0;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: min(1040px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 56px 0 44px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 4.4vw, 44px);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 580px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    /* 名片与半现实半卡通头像 */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(30, 36, 43, 0.05);
+    }
+
+    .avatar-stage {
+      position: relative;
+      width: min(290px, 100%);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #f5efe4;
+      border: 3px solid #e5ddd0;
+      margin: 0 auto 14px;
+      user-select: none;
+      box-shadow: 0 8px 20px rgba(30, 36, 43, 0.08);
+    }
+
+    .avatar-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .avatar-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .avatar-real img {
+      transform: scale(1.42) translateY(0%);
+      transform-origin: center center;
+    }
+
+    .avatar-cartoon {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .avatar-cartoon img {
+      transform: scale(1.08) translateY(1.5%);
+      transform-origin: center center;
+    }
+
+    .split-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(30, 36, 43, 0.25);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .split-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      pointer-events: none;
+    }
+
+    .split-tag {
+      position: absolute;
+      bottom: 14px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(30, 36, 43, 0.72);
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .split-tag.left {
+      left: 24px;
+    }
+
+    .split-tag.right {
+      right: 24px;
+    }
+
+    .split-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 4;
+    }
+
+    /* 并排看两张模式 */
+    .avatar-pair {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .avatar-pair.active {
+      display: grid;
+    }
+
+    .avatar-stage.hidden {
+      display: none;
+    }
+
+    .pair-box {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #f5efe4;
+    }
+
+    .pair-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pair-box.real img {
+      transform: scale(1.42);
+      transform-origin: center center;
+    }
+
+    .pair-caption {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(30, 36, 43, 0.72);
+      color: #fff;
+    }
+
+    .avatar-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .avatar-tip {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .profile-meta {
+      display: grid;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .meta-label {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .meta-value {
+      text-align: right;
+      font-weight: 500;
+    }
+
+    section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-badge {
+      align-self: flex-start;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .card-badge.teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .card h3 {
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* 父子一起做作品插画条 */
+    .scene-banner {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .scene-thumb {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 3 / 4;
+    }
+
+    .scene-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scene-text h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .scene-text p {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* 经历两栏：左时间线，右全身卡通形象 */
+    .story-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 0.75fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 16px;
+      align-items: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .time-pill {
+      display: inline-block;
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .timeline-item h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .timeline-item p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .story-art {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      position: sticky;
+      top: 84px;
+    }
+
+    .story-art img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .story-art figcaption {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .quote-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .quote-card.draft {
+      background: #fcfaf6;
+      border: 2px dashed #d6cbb9;
+    }
+
+    .quote-mark {
+      font-size: 28px;
+      line-height: 1;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .quote-card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .quote-card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 36px;
+      padding: 28px 0 44px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid,
+      .grid-3,
+      .grid-2,
+      .scene-banner,
+      .story-layout,
+      .timeline-item {
+        grid-template-columns: 1fr;
+      }
+
+      .story-art {
+        position: static;
+      }
+
+      .nav {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        <span>阿暖哥</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#help">能帮谁</a>
+        <a href="#products">他的产品</a>
+        <a href="#story">他的经历</a>
+        <a href="#values">他的观念</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- 第一屏：第一眼认识阿暖哥 -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="pill">45 岁裸辞 · 今年 46 岁 · 用 AI 带孩子造东西</span>
+          <h1>让孩子做学习的主创，不替他找答案，教他造世界</h1>
+          <p>
+            两个孩子的爸爸，厦门大学数学系毕业，在体制内工作了 21 年后选择裸辞重来。现在专心研究一件事：帮普通家长和孩子用 AI 做出真正属于自己的作品，让学习变成一场自己拿主意的创造。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#products">看看他在做的产品</a>
+            <a class="btn btn-secondary" href="#story">听听他的经历</a>
+          </div>
+        </div>
+
+        <aside class="profile-card">
+          <!-- 模式 1：一半真人 + 一半卡通可拖动对比 -->
+          <div class="avatar-stage" id="avatarStage">
+            <div class="avatar-layer avatar-real">
+              <img src="images/dad-real.png" alt="阿暖哥真人头像" />
+            </div>
+            <div class="avatar-layer avatar-cartoon" id="cartoonLayer">
+              <img src="images/dad-cartoon-avatar.png" alt="阿暖哥卡通头像" />
+            </div>
+            <div class="split-line" id="splitLine"></div>
+            <div class="split-handle" id="splitHandle">↔</div>
+            <input
+              class="split-range"
+              id="splitRange"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="左右拖动对比真人和卡通头像"
+            />
+          </div>
+
+          <!-- 模式 2：并排看两张 -->
+          <div class="avatar-pair" id="avatarPair">
+            <div class="pair-box real">
+              <img src="images/dad-real.png" alt="阿暖哥真人头像" />
+              <span class="pair-caption">真人本尊</span>
+            </div>
+            <div class="pair-box">
+              <img src="images/dad-cartoon-avatar.png" alt="阿暖哥卡通头像" />
+              <span class="pair-caption">卡通形象</span>
+            </div>
+          </div>
+
+          <div class="avatar-controls">
+            <div class="mode-tabs">
+              <button class="mode-btn active" type="button" data-mode="split">一半一半</button>
+              <button class="mode-btn" type="button" data-mode="pair">并排看</button>
+            </div>
+            <span class="avatar-tip" id="avatarTip">左真人 · 右卡通，拖动切换</span>
+          </div>
+
+          <div class="profile-meta">
+            <div class="meta-row">
+              <span class="meta-label">大家叫他</span>
+              <span class="meta-value">阿暖哥</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">专业背景</span>
+              <span class="meta-value">厦门大学数学系毕业</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">少年获奖</span>
+              <span class="meta-value">初中数学竞赛一等奖</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">常住城市</span>
+              <span class="meta-value">广东东莞</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">平时角色</span>
+              <span class="meta-value">厦大东莞校友会读书会主理人</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">网站主创</span>
+              <span class="meta-value">老爸的儿子</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 第 1 块：他能帮谁、解决什么问题 -->
+    <section id="help">
+      <div class="section-head">
+        <span class="section-tag">他能帮谁</span>
+        <h2>他想帮这些人解决真问题</h2>
+        <p>不讲空话，帮家庭解决带娃用 AI 和学习的实际卡点。</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-badge">给家长</span>
+          <h3>想带孩子用上 AI，却怕孩子只顾着抄答案的家长</h3>
+          <p>家长不用懂编程，阿暖哥把复杂的步骤拆成能照着走的方法，帮家庭在家搭起适合孩子的 AI 创造环境。</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">给孩子</span>
+          <h3>觉得刷题枯燥、坐不住的孩子</h3>
+          <p>从孩子真正喜欢的动漫、游戏或故事出发，让孩子亲自指挥 AI 造出自己的闯关游戏和作品，在动手里把知识用起来。</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">给爱思考的人</span>
+          <h3>卡在数学思路上的中小学生</h3>
+          <p>不直接给现成答案，而是用画图、拆条件的方式陪孩子自己走通思考过程，练出独立解题的本事。</p>
+        </div>
+      </div>
+
+      <div class="scene-banner">
+        <div class="scene-thumb">
+          <img src="images/dad-kid-scene.png" alt="阿暖哥陪孩子一起在电脑前用 AI 做作品" />
+        </div>
+        <div class="scene-text">
+          <span class="card-badge teal" style="margin-bottom: 10px;">日常画面</span>
+          <h3>大人在旁边搭台，孩子自己动手做出来</h3>
+          <p>
+            家里平时就是这样，孩子坐在电脑前出点子、定角色、试好不好玩，阿暖哥在旁边帮忙把路顺通。很多家长头疼孩子只顾着玩屏幕，其实换个方向，屏幕也能变成造东西的工作台。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 块：他的产品 -->
+    <section id="products">
+      <div class="section-head">
+        <span class="section-tag">他的产品</span>
+        <h2>他做出来的课程与工具</h2>
+        <p>每一样都是他自己带娃实操、一步步打磨出来的。</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-badge teal">课程 · 首期共创价 199</span>
+          <h3>AI 亲子创造课</h3>
+          <p>面向 7 到 13 岁孩子的家庭。教家长怎么带孩子以兴趣为出发点，用 AI 做出绘本、小游戏等作品，养成遇到问题自己想办法的习惯。</p>
+        </div>
+        <div class="card">
+          <span class="card-badge teal">训练营 · 399</span>
+          <h3>14 天 AI 闯关训练营</h3>
+          <p>把课本知识变成孩子自己设计的闯关游戏。做错了不直接给答案，而是用提示和变式挑战，让孩子自己在闯关里弄懂。</p>
+        </div>
+        <div class="card">
+          <span class="card-badge teal">免费开源工具</span>
+          <h3>数学教练</h3>
+          <p>一款专门陪孩子学数学的 AI 技能。不替孩子做题，而是引导画图、打草稿、回课本，帮孩子慢慢学会离开工具也能自己思考。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 块：他的经历 -->
+    <section id="story">
+      <div class="section-head">
+        <span class="section-tag">他的经历</span>
+        <h2>从农村考进厦大，45 岁裸辞重新出发</h2>
+        <p>走过的弯路和吃过的苦，最后都变成了他做事的底气。</p>
+      </div>
+      <div class="story-layout">
+        <div class="timeline">
+          <div class="timeline-item">
+            <span class="time-pill">求学打底</span>
+            <div>
+              <h3>从珠三角农村考进厦门大学数学系</h3>
+              <p>出生在广东东莞的农村家庭，曾经穷到差点揭不开锅，高中三年住没有热水的宿舍。初中拿过数学竞赛一等奖，后来凭着一股韧劲考上厦门大学应用数学专业。</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <span class="time-pill">21 年后转身</span>
+            <div>
+              <h3>工作 21 年后，在 45 岁那年正式裸辞</h3>
+              <p>在单位待了 21 年，其实早在很多年前就一次次试过自己闯，走过十几种弯路、也踩过不少坑。2025 年 2 月他正式递出辞呈，4 月离开原岗位，决定把后半辈子交给自己真正想做的事。</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <span class="time-pill">自己娃先试</span>
+            <div>
+              <h3>为了帮孩子找到学习乐趣，带娃用 AI 造出闯关世界</h3>
+              <p>他先在自己家里试水，陪着原本不爱做数学作业的小儿子，从喜欢的动漫和游戏出发，一起用 AI 做出一关又一关的英语、科学和数学闯关游戏，摸出了带娃用 AI 创造的整套做法。</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <span class="time-pill">持续输出</span>
+            <div>
+              <h3>写自传《破茧》，把开源工具带到更多人面前</h3>
+              <p>坚持拍视频日更 180 天，在东莞担任厦大校友会读书会主理人，还写了自己的故事《破茧》，并把免费开源的数学教练带到线下公开分享的舞台上。</p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="story-art">
+          <img src="images/dad-cartoon-full.png" alt="阿暖哥卡通全身形象" />
+          <figcaption>这是阿暖哥的卡通形象，脚下这条带着金线的小路，就像他《破茧》里的重生之路。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 第 4 块：他的观念和三观 -->
+    <section id="values">
+      <div class="section-head">
+        <span class="section-tag">他是什么样的人</span>
+        <h2>他的观念和做人原则</h2>
+        <p>做产品和教育孩子之前，他先用这些标准要求自己。</p>
+      </div>
+      <div class="grid-2">
+        <div class="quote-card">
+          <div class="quote-mark">“</div>
+          <h3>前半辈子破茧，后半辈子重生</h3>
+          <p>年龄从来不是停下来的借口。哪怕 45 岁从零开始，只要认准了一件事，就会像他常说的那样，边熬边撞也要把它跑通。</p>
+        </div>
+        <div class="quote-card">
+          <div class="quote-mark">“</div>
+          <h3>扬长托底，卷而松弛</h3>
+          <p>他觉得既不能靠死刷题把孩子逼成流水线上的标准件，也不能完全撒手不管。用兴趣造作品把长处拉长，用好方法把短板托住，不是不学，而是不用逼。</p>
+        </div>
+        <div class="quote-card">
+          <div class="quote-mark">“</div>
+          <h3>宁可错过机会，也不说一句假话</h3>
+          <p>在 AI 时代，他最看重两件事：说话必须真实，遇到问题第一反应不是等标准答案，而是自己想办法把东西做出来。</p>
+        </div>
+        <div class="quote-card">
+          <div class="quote-mark">“</div>
+          <h3>我老爸是个厉害的人</h3>
+          <p>在儿子眼里，老爸最厉害的地方就是脑子里总能冒出新点子，还会陪着孩子一起拿 AI 把各种好玩的游戏和想法真的做出来。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      阿暖哥的个人主页 · 儿子主创，Cola 协力搭建
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var range = document.getElementById('splitRange');
+      var cartoonLayer = document.getElementById('cartoonLayer');
+      var splitLine = document.getElementById('splitLine');
+      var splitHandle = document.getElementById('splitHandle');
+      var stage = document.getElementById('avatarStage');
+      var pair = document.getElementById('avatarPair');
+      var tip = document.getElementById('avatarTip');
+      var buttons = document.querySelectorAll('.mode-btn');
+
+      function updateSplit(val) {
+        cartoonLayer.style.clipPath = 'inset(0 0 0 ' + val + '%)';
+        splitLine.style.left = val + '%';
+        splitHandle.style.left = val + '%';
+      }
+
+      range.addEventListener('input', function () {
+        updateSplit(this.value);
+      });
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = this.getAttribute('data-mode');
+          buttons.forEach(function (b) {
+            b.classList.remove('active');
+          });
+          this.classList.add('active');
+
+          if (mode === 'pair') {
+            stage.classList.add('hidden');
+            pair.classList.add('active');
+            tip.textContent = '两张头像同时看';
+          } else {
+            pair.classList.remove('active');
+            stage.classList.remove('hidden');
+            tip.textContent = '左真人 · 右卡通，拖动切换';
+          }
+        });
+      });
+
+      updateSplit(50);
+    })();
+  </script>
+</body>
+</html>
