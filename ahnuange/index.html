@@ -34,6 +34,7 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.72;
+      padding-bottom: 108px;
     }
 
     a {
@@ -610,6 +611,555 @@
       font-size: 14px;
     }
 
+    /* 底部常驻栏（类似 iPhone Dock） */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    .dock {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: center;
+      gap: 6px;
+      width: min(360px, 100%);
+      padding: 8px 10px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(229, 221, 208, 0.95);
+      box-shadow: 0 14px 36px rgba(30, 36, 43, 0.14);
+    }
+
+    .dock-item {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .dock-item:hover {
+      background: rgba(243, 237, 227, 0.72);
+      transform: translateY(-2px);
+    }
+
+    .dock-item:active {
+      transform: scale(0.95);
+    }
+
+    .dock-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(30, 36, 43, 0.1);
+    }
+
+    .dock-icon.works {
+      background: linear-gradient(145deg, #f7b267, #d96b27);
+      color: #fff;
+    }
+
+    .dock-icon.courses {
+      background: linear-gradient(145deg, #439a8c, #2b6e63);
+      color: #fff;
+    }
+
+    /* 手机文件夹样子的小图标 */
+    .dock-icon.folder {
+      background: rgba(236, 230, 220, 0.92);
+      border: 1px solid rgba(209, 199, 184, 0.9);
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 3px;
+      align-content: center;
+    }
+
+    .mini-dot {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 3px;
+      display: block;
+    }
+
+    .mini-dot.wechatmp { background: #07c160; }
+    .mini-dot.shipinhao { background: #fa9d3b; }
+    .mini-dot.xiaohongshu { background: #ff2442; }
+    .mini-dot.douyin { background: #161823; }
+    .mini-dot.bilibili { background: #fb7299; }
+
+    .dock-label {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* 弹窗遮罩 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(30, 36, 43, 0.42);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .overlay.open {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .sheet {
+      width: min(680px, 100%);
+      max-height: min(86vh, 760px);
+      display: flex;
+      flex-direction: column;
+      background: rgba(250, 247, 242, 0.96);
+      border: 1px solid rgba(229, 221, 208, 0.95);
+      border-radius: 30px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
+      overflow: hidden;
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet.card-sheet {
+      width: min(440px, 100%);
+      background: var(--surface);
+    }
+
+    .sheet-head {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .sheet-title {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-nav-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sheet-nav-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .sheet-close {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sheet-close:hover {
+      background: var(--surface-soft);
+    }
+
+    .sheet-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    /* 文件夹里「图标视图 / 全部卡片」切换 */
+    .folder-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin: 0 auto 18px;
+    }
+
+    .folder-tabs-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .folder-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .folder-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(30, 36, 43, 0.08);
+    }
+
+    /* iPhone 文件夹图标网格 */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px 12px;
+      padding: 12px 6px 18px;
+    }
+
+    .app-tile {
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 6px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .app-tile:hover {
+      background: rgba(255, 255, 255, 0.72);
+      transform: translateY(-2px);
+    }
+
+    .app-tile:active {
+      transform: scale(0.95);
+    }
+
+    .platform-icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(30, 36, 43, 0.14);
+      letter-spacing: -0.02em;
+    }
+
+    .platform-icon svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+
+    .platform-icon.wechatmp { background: linear-gradient(145deg, #2bd677, #07c160); }
+    .platform-icon.shipinhao { background: linear-gradient(145deg, #ffb454, #f07b1a); }
+    .platform-icon.xiaohongshu { background: linear-gradient(145deg, #ff4b63, #e61938); }
+    .platform-icon.douyin { background: linear-gradient(145deg, #2f3340, #11131a); }
+    .platform-icon.bilibili { background: linear-gradient(145deg, #ff92b1, #fb7299); }
+
+    .app-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    /* 全部卡片网格：电脑两列，手机单列 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .platform-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .platform-card.solo {
+      border: none;
+      padding: 6px 4px 2px;
+    }
+
+    .platform-card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .platform-account {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      max-width: 100%;
+      word-break: break-all;
+    }
+
+    .platform-account.filled {
+      color: var(--ink);
+    }
+
+    .platform-handle {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: -4px;
+    }
+
+    .qr-box {
+      width: min(240px, 100%);
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .platform-card.solo .qr-box {
+      width: min(280px, 100%);
+      padding: 16px;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+    }
+
+    .qr-placeholder {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background: #e9e9ec;
+      border: 2px dashed #c8c8d0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #6b6e76;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px;
+    }
+
+    .qr-placeholder small {
+      font-size: 12px;
+      font-weight: 500;
+      color: #848891;
+    }
+
+    .qr-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.14s ease;
+    }
+
+    .copy-btn:hover {
+      background: #c45d1f;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.96);
+    }
+
+    .copy-btn.copied {
+      background: var(--teal);
+    }
+
+    .folder-view.hidden,
+    .cards-view.hidden {
+      display: none;
+    }
+
+    /* 二维码放大灯箱 */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .lightbox.open {
+      display: flex;
+      animation: fadeIn 0.14s ease;
+    }
+
+    .lightbox-card {
+      width: min(380px, 100%);
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
+      position: relative;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+    }
+
+    .lightbox-qr {
+      width: min(320px, 74vw);
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-qr img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .lightbox-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .lightbox-hint {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* 复制提示 Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 96px;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 95;
+      background: rgba(30, 36, 43, 0.92);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     @media (max-width: 860px) {
       .hero-grid,
       .grid-3,
@@ -627,6 +1177,25 @@
       .nav {
         flex-direction: column;
         align-items: flex-start;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .app-grid {
+        gap: 16px 8px;
+      }
+
+      .platform-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+      }
+
+      .sheet {
+        max-height: 88vh;
+        border-radius: 26px;
       }
     }
   </style>
@@ -884,6 +1453,79 @@
     </div>
   </footer>
 
+  <!-- 底部常驻栏 -->
+  <nav class="dock-wrap" aria-label="底部快捷栏">
+    <div class="dock">
+      <a class="dock-item" href="#help">
+        <span class="dock-icon works" aria-hidden="true">作</span>
+        <span class="dock-label">看作品</span>
+      </a>
+      <a class="dock-item" href="#products">
+        <span class="dock-icon courses" aria-hidden="true">课</span>
+        <span class="dock-label">选课程</span>
+      </a>
+      <button class="dock-item" type="button" id="openPlatformsBtn" aria-haspopup="dialog" aria-controls="folderOverlay">
+        <span class="dock-icon folder" aria-hidden="true">
+          <span class="mini-dot wechatmp"></span>
+          <span class="mini-dot shipinhao"></span>
+          <span class="mini-dot xiaohongshu"></span>
+          <span class="mini-dot douyin"></span>
+          <span class="mini-dot bilibili"></span>
+        </span>
+        <span class="dock-label">平台账号</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 文件夹弹窗：我的各大平台账号 -->
+  <div class="overlay" id="folderOverlay" role="dialog" aria-modal="true" aria-labelledby="folderTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <button class="sheet-nav-btn" type="button" id="folderBackBtn">‹ 回桌面</button>
+        <h2 class="sheet-title" id="folderTitle">我的各大平台账号</h2>
+        <button class="sheet-close" type="button" id="folderCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="sheet-body">
+        <div class="folder-tabs-wrap">
+          <div class="folder-tabs" role="tablist" aria-label="切换查看方式">
+            <button class="folder-tab active" type="button" role="tab" aria-selected="true" data-folder-view="icons">文件夹</button>
+            <button class="folder-tab" type="button" role="tab" aria-selected="false" data-folder-view="cards">全部卡片</button>
+          </div>
+        </div>
+        <div class="folder-view" id="folderIconsView">
+          <div class="app-grid" id="platformAppGrid"></div>
+        </div>
+        <div class="cards-view hidden" id="folderCardsView">
+          <div class="cards-grid" id="platformCardsGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 单个平台卡片弹窗 -->
+  <div class="overlay" id="cardOverlay" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="sheet card-sheet">
+      <div class="sheet-head">
+        <button class="sheet-nav-btn" type="button" id="cardBackBtn">‹ 回桌面</button>
+        <h2 class="sheet-title" id="cardTitle">平台账号</h2>
+        <button class="sheet-close" type="button" id="cardCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="sheet-body" id="singleCardBody"></div>
+    </div>
+  </div>
+
+  <!-- 二维码放大灯箱 -->
+  <div class="lightbox" id="qrLightbox" role="dialog" aria-modal="true" aria-label="二维码放大查看">
+    <div class="lightbox-card">
+      <button class="sheet-close lightbox-close" type="button" id="lightboxCloseBtn" aria-label="关闭放大图">×</button>
+      <div class="lightbox-title" id="lightboxTitle"></div>
+      <div class="lightbox-qr" id="lightboxQr"></div>
+      <div class="lightbox-hint">长按识别二维码</div>
+    </div>
+  </div>
+
+  <div class="toast" id="copyToast" role="status" aria-live="polite">已复制</div>
+
   <script>
     (function () {
       var range = document.getElementById('splitRange');
@@ -926,6 +1568,331 @@
       });
 
       updateSplit(50);
+    })();
+
+    (function () {
+      // ===== 平台账号清单（以后爸爸给了新的账号名和二维码，只改这里和 images/qr/ 里的图片） =====
+      // 不放个人微信二维码。顺序：微信公众号、视频号、小红书、抖音、B站。
+      var PLATFORMS = [
+        {
+          id: 'wechatmp',
+          name: '微信公众号',
+          account: '阿暖哥',
+          qr: 'images/qr/wechatmp.png',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>'
+        },
+        {
+          id: 'shipinhao',
+          name: '视频号',
+          account: '阿暖哥',
+          qr: 'images/qr/shipinhao.jpg',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>'
+        },
+        {
+          id: 'xiaohongshu',
+          name: '小红书',
+          account: '阿暖哥',
+          handle: '小红书号 ahnuange317',
+          search: 'ahnuange317',
+          qr: 'images/qr/xiaohongshu.jpg',
+          icon: '<span style="font-size:18px;letter-spacing:-0.04em;">小红书</span>'
+        },
+        {
+          id: 'douyin',
+          name: '抖音',
+          account: '阿暖哥',
+          handle: '抖音号 ahnuange',
+          search: 'ahnuange',
+          qr: 'images/qr/douyin.png',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'
+        },
+        {
+          id: 'bilibili',
+          name: 'B站',
+          account: '阿暖哥',
+          qr: 'images/qr/bilibili.jpg',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="3"/><path d="M8 4l3 3"/><path d="M16 4l-3 3"/><circle cx="9" cy="13" r="1" fill="currentColor"/><circle cx="15" cy="13" r="1" fill="currentColor"/></svg>'
+        }
+      ];
+
+      var openPlatformsBtn = document.getElementById('openPlatformsBtn');
+      var folderOverlay = document.getElementById('folderOverlay');
+      var folderBackBtn = document.getElementById('folderBackBtn');
+      var folderCloseBtn = document.getElementById('folderCloseBtn');
+      var folderTabs = document.querySelectorAll('.folder-tab');
+      var folderIconsView = document.getElementById('folderIconsView');
+      var folderCardsView = document.getElementById('folderCardsView');
+      var appGrid = document.getElementById('platformAppGrid');
+      var cardsGrid = document.getElementById('platformCardsGrid');
+
+      var cardOverlay = document.getElementById('cardOverlay');
+      var cardTitle = document.getElementById('cardTitle');
+      var cardBackBtn = document.getElementById('cardBackBtn');
+      var cardCloseBtn = document.getElementById('cardCloseBtn');
+      var singleCardBody = document.getElementById('singleCardBody');
+
+      var lightbox = document.getElementById('qrLightbox');
+      var lightboxTitle = document.getElementById('lightboxTitle');
+      var lightboxQr = document.getElementById('lightboxQr');
+      var lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+
+      var toast = document.getElementById('copyToast');
+      var toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 1600);
+      }
+
+      function createPlaceholder(qrPath) {
+        var box = document.createElement('div');
+        box.className = 'qr-placeholder';
+        var title = document.createElement('span');
+        title.textContent = '二维码待补';
+        var sub = document.createElement('small');
+        sub.textContent = qrPath.replace('images/qr/', '');
+        box.appendChild(title);
+        box.appendChild(sub);
+        return box;
+      }
+
+      function buildQrElement(platform, forLightbox) {
+        var wrap = document.createElement(forLightbox ? 'div' : 'button');
+        if (!forLightbox) {
+          wrap.type = 'button';
+          wrap.className = 'qr-box';
+          wrap.setAttribute('aria-label', '放大查看' + platform.name + '二维码');
+        } else {
+          wrap.style.width = '100%';
+          wrap.style.height = '100%';
+          wrap.style.display = 'flex';
+          wrap.style.alignItems = 'center';
+          wrap.style.justifyContent = 'center';
+        }
+
+        var img = document.createElement('img');
+        img.src = platform.qr;
+        img.alt = platform.name + '二维码';
+        img.onerror = function () {
+          wrap.innerHTML = '';
+          wrap.appendChild(createPlaceholder(platform.qr));
+          if (!forLightbox) {
+            wrap.setAttribute('data-missing', '1');
+          }
+        };
+        wrap.appendChild(img);
+
+        if (!forLightbox) {
+          wrap.addEventListener('click', function () {
+            openLightbox(platform);
+          });
+        }
+        return wrap;
+      }
+
+      function copyText(text, btn) {
+        function done() {
+          showToast('已复制');
+          if (btn) {
+            var old = btn.textContent;
+            btn.textContent = '已复制';
+            btn.classList.add('copied');
+            setTimeout(function () {
+              btn.textContent = old;
+              btn.classList.remove('copied');
+            }, 1500);
+          }
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            fallbackCopy(text, done);
+          });
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        var input = document.createElement('textarea');
+        input.value = text;
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.focus();
+        input.select();
+        try {
+          document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(input);
+        cb();
+      }
+
+      function createPlatformCard(platform, solo) {
+        var card = document.createElement('div');
+        card.className = 'platform-card' + (solo ? ' solo' : '');
+
+        var title = document.createElement('div');
+        title.className = 'platform-card-title';
+        title.textContent = platform.name;
+
+        var account = document.createElement('div');
+        var hasAccount = Boolean(platform.account && platform.account.trim());
+        account.className = 'platform-account' + (hasAccount ? ' filled' : '');
+        account.textContent = hasAccount ? platform.account : '账号名称待爸爸填写';
+
+        var handle = document.createElement('div');
+        handle.className = 'platform-handle';
+        handle.textContent = platform.handle || '';
+
+        var copyValue = platform.search || platform.account;
+
+        var qr = buildQrElement(platform, false);
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = '复制账号名';
+        copyBtn.addEventListener('click', function () {
+          if (!hasAccount) {
+            showToast('账号名待爸爸填写');
+            return;
+          }
+          copyText(copyValue, copyBtn);
+        });
+
+        var hint = document.createElement('div');
+        hint.className = 'qr-hint';
+        hint.textContent = '长按识别二维码';
+
+        card.appendChild(title);
+        card.appendChild(account);
+        if (platform.handle) card.appendChild(handle);
+        card.appendChild(qr);
+        card.appendChild(copyBtn);
+        card.appendChild(hint);
+        return card;
+      }
+
+      function renderFolder() {
+        appGrid.innerHTML = '';
+        cardsGrid.innerHTML = '';
+        PLATFORMS.forEach(function (platform) {
+          var tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = 'app-tile';
+          tile.setAttribute('aria-label', '打开' + platform.name);
+
+          var icon = document.createElement('span');
+          icon.className = 'platform-icon ' + platform.id;
+          icon.innerHTML = platform.icon;
+
+          var name = document.createElement('span');
+          name.className = 'app-name';
+          name.textContent = platform.name;
+
+          tile.appendChild(icon);
+          tile.appendChild(name);
+          tile.addEventListener('click', function () {
+            openSingleCard(platform);
+          });
+          appGrid.appendChild(tile);
+
+          cardsGrid.appendChild(createPlatformCard(platform, false));
+        });
+      }
+
+      function openFolder() {
+        folderOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeAll() {
+        lightbox.classList.remove('open');
+        cardOverlay.classList.remove('open');
+        folderOverlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function openSingleCard(platform) {
+        cardTitle.textContent = platform.name;
+        singleCardBody.innerHTML = '';
+        singleCardBody.appendChild(createPlatformCard(platform, true));
+        cardOverlay.classList.add('open');
+      }
+
+      function openLightbox(platform) {
+        lightboxTitle.textContent = platform.name + (platform.account ? ' · ' + platform.account : '');
+        lightboxQr.innerHTML = '';
+        lightboxQr.appendChild(buildQrElement(platform, true));
+        lightbox.classList.add('open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+      }
+
+      openPlatformsBtn.addEventListener('click', openFolder);
+      folderBackBtn.addEventListener('click', closeAll);
+      folderCloseBtn.addEventListener('click', closeAll);
+      cardBackBtn.addEventListener('click', closeAll);
+      cardCloseBtn.addEventListener('click', function () {
+        cardOverlay.classList.remove('open');
+      });
+      lightboxCloseBtn.addEventListener('click', closeLightbox);
+
+      folderOverlay.addEventListener('click', function (e) {
+        if (e.target === folderOverlay) {
+          closeAll();
+        }
+      });
+
+      cardOverlay.addEventListener('click', function (e) {
+        if (e.target === cardOverlay) {
+          closeAll();
+        }
+      });
+
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) {
+          closeLightbox();
+        }
+      });
+
+      folderTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var view = this.getAttribute('data-folder-view');
+          folderTabs.forEach(function (t) {
+            var active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          if (view === 'cards') {
+            folderIconsView.classList.add('hidden');
+            folderCardsView.classList.remove('hidden');
+          } else {
+            folderCardsView.classList.add('hidden');
+            folderIconsView.classList.remove('hidden');
+          }
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (lightbox.classList.contains('open')) {
+          closeLightbox();
+        } else if (cardOverlay.classList.contains('open')) {
+          cardOverlay.classList.remove('open');
+        } else if (folderOverlay.classList.contains('open')) {
+          closeAll();
+        }
+      });
+
+      renderFolder();
     })();
   </script>
 </body>

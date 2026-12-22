@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>历史版本 · 阿暖哥的个人主页</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #1e242b;
+      --muted: #5b636d;
+      --accent: #d96b27;
+      --border: #e5ddd0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      padding: 36px 16px 60px;
+    }
+    .wrap { width: min(720px, 100%); margin: 0 auto; }
+    h1 { font-size: 26px; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 15px; margin-bottom: 24px; }
+    .list { display: grid; gap: 14px; }
+    .item {
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .item:hover { border-color: var(--accent); }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #fbe9dc;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-right: 8px;
+    }
+    .date { font-size: 13px; color: var(--muted); }
+    .item h2 { font-size: 17px; margin: 8px 0 4px; }
+    .item p { font-size: 14px; color: var(--muted); }
+    .back { display: inline-block; margin-top: 26px; color: var(--accent); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>历史版本</h1>
+    <p class="sub">阿暖哥的个人主页，每改一次就存一版，旧的样子都在这里留着。</p>
+
+    <div class="list">
+      <a class="item" href="./v3-2026-12-22/index.html">
+        <span class="tag">v3</span><span class="date">2026-12-22 晚上</span>
+        <h2>五个平台的二维码都放上去了</h2>
+        <p>微信公众号、视频号、小红书、抖音、B站，每个平台的卡片上都有账号名、二维码和「复制账号名」按钮。</p>
+      </a>
+
+      <a class="item" href="./v2-2026-12-22/index.html">
+        <span class="tag">v2</span><span class="date">2026-12-22 早上</span>
+        <h2>加了底部常驻栏和「我的各大平台账号」文件夹</h2>
+        <p>底部出现 看作品 ｜ 选课程 ｜ 平台账号；点开文件夹能看到五个平台的账号卡片和二维码。</p>
+      </a>
+
+      <a class="item" href="./v1-2026-12-18/index.html">
+        <span class="tag">v1</span><span class="date">2026-12-18</span>
+        <h2>首版上线</h2>
+        <p>一半真人一半卡通头像、他能帮谁、他的产品、他的经历、他的观念。</p>
+      </a>
+    </div>
+
+    <a class="back" href="../index.html">← 看最新版</a>
+  </div>
+</body>
+</html>
